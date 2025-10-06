@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management System - Complete Admin Control</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 5px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #4a5568;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .nav-tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .admin-tab {
+            background: linear-gradient(135deg, #f56565, #e53e3e) !important;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .section {
+            display: none;
+            margin-bottom: 40px;
+            padding: 25px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fafafa;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section h2 {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            box-shadow: 0 4px 15px rgba(245, 101, 101, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .event-card, .user-card, .task-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .event-card:hover, .user-card:hover, .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .event-card h3, .user-card h3, .task-card h3 {
+            color: #2d3748;
+            margin: 0 0 15px 0;
+            font-size: 1.3rem;
+        }
+
+        .event-meta, .user-meta {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .fee-info {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .notification {
+            background: #e6fffa;
+            border: 2px solid #81e6d9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .success-msg {
+            background: #c6f6d5;
+            border: 2px solid #68d391;
+            color: #22543d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .error-msg {
+            background: #fed7d7;
+            border: 2px solid #fc8181;
+            color: #742a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .task-item {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            border-color: #667eea;
+        }
+
+        .task-item.completed {
+            opacity: 0.7;
+            text-decoration: line-through;
+            background: #f7fafc;
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, #e6fffa, #b2f5ea);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #81e6d9;
+            font-weight: 600;
+        }
+
+        .admin-warning {
+            background: linear-gradient(135deg, #fff5f5, #fed7d7);
+            border: 2px solid #f56565;
+            color: #742a2a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .data-section {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .scrollable-content {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            background: white;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .role-admin {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .role-student {
+            background: #bee3f8;
+            color: #2a4365;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                min-width: auto;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .export-section {
+            background: linear-gradient(135deg, #f0fff4, #c6f6d5);
+            border: 2px solid #68d391;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .danger-zone {
+            background: linear-gradient(135deg, #fff5f5, #fed7d7);
+            border: 2px solid #f56565;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .code-preview {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Event Management System - Complete Admin Control</h1>
+        <div id="userInfo" class="user-info" style="display: none;"></div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('dashboard')">📊 Dashboard</button>
+            <button class="nav-tab" onclick="showSection('login')">🔐 Login</button>
+            <button class="nav-tab" onclick="showSection('register')">📝 Register</button>
+            <button class="nav-tab" onclick="showSection('events')">🎉 Events</button>
+            <button class="nav-tab admin-tab" id="adminTab" onclick="showSection('admin')" style="display: none;">👑 Admin Panel</button>
+            <button class="nav-tab" onclick="showSection('create')">➕ Create</button>
+            <button class="nav-tab" onclick="showSection('schedule')">📅 Tasks</button>
+            <button class="nav-tab" onclick="showSection('data')">💾 Data</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="section active">
+            <h2>📊 System Dashboard</h2>
+            <div class="stats" id="statsContainer"></div>
+            <div id="recentEvents"></div>
+            <div id="systemNotifications"></div>
+        </div>
+
+        <!-- Login -->
+        <div id="login" class="section">
+            <h2>🔐 User Authentication</h2>
+            <div id="loginMessage"></div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>📧 Email Address</label>
+                    <input type="email" id="loginEmail" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn">🚀 Login</button>
+                <button type="button" class="btn btn-success" onclick="showSection('register')">👤 New User Registration</button>
+            </form>
+            
+            <div class="notification" style="margin-top: 20px;">
+                <strong>🔑 Demo Credentials:</strong><br>
+                <strong>Admin:</strong> admin@college.edu / admin123<br>
+                <strong>Student:</strong> Register as new user
+            </div>
+        </div>
+
+        <!-- Register -->
+        <div id="register" class="section">
+            <h2>📝 User Registration</h2>
+            <div id="registerMessage"></div>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>👤 Full Name</label>
+                    <input type="text" id="regName" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label>📧 Email Address</label>
+                    <input type="email" id="regEmail" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>📱 Phone Number</label>
+                    <input type="tel" id="regPhone" required placeholder="Enter your phone number">
+                </div>
+                <div class="form-group">
+                    <label>🏫 Department</label>
+                    <select id="regDept" required>
+                        <option value="">Select Department</option>
+                        <option value="cse">Computer Science & Engineering</option>
+                        <option value="ece">Electronics & Communication</option>
+                        <option value="me">Mechanical Engineering</option>
+                        <option value="ce">Civil Engineering</option>
+                        <option value="ee">Electrical Engineering</option>
+                        <option value="it">Information Technology</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📚 Academic Year</label>
+                    <select id="regYear" required>
+                        <option value="">Select Year</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>🔒 Password</label>
+                    <input type="password" id="regPassword" required placeholder="Create a password">
+                </div>
+                <button type="submit" class="btn">✅ Register Account</button>
+            </form>
+        </div>
+
+        <!-- Events -->
+        <div id="events" class="section">
+            <h2>🎉 Event Listings</h2>
+            <div id="eventsMessage"></div>
+            <div id="eventsList"></div>
+        </div>
+
+        <!-- Create Event -->
+        <div id="create" class="section">
+            <h2>➕ Create New Event</h2>
+            <div id="createMessage"></div>
+            <form onsubmit="handleCreateEvent(event)">
+                <div class="form-group">
+                    <label>🎯 Event Name</label>
+                    <input type="text" id="eventName" required placeholder="Enter event name">
+                </div>
+                <div class="form-group">
+                    <label>📂 Event Category</label>
+                    <select id="eventType" required>
+                        <option value="">Select Category</option>
+                        <option value="technical">🔧 Technical</option>
+                        <option value="cultural">🎭 Cultural</option>
+                        <option value="sports">⚽ Sports</option>
+                        <option value="academic">📚 Academic</option>
+                        <option value="workshop">🛠️ Workshop</option>
+                        <option value="seminar">🎤 Seminar</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📅 Event Date</label>
+                    <input type="date" id="eventDate" required>
+                </div>
+                <div class="form-group">
+                    <label>⏰ Event Time</label>
+                    <input type="time" id="eventTime" required>
+                </div>
+                <div class="form-group">
+                    <label>📍 Venue</label>
+                    <input type="text" id="eventVenue" required placeholder="Enter venue location">
+                </div>
+                <div class="form-group">
+                    <label>👥 Maximum Capacity</label>
+                    <input type="number" id="eventCapacity" required min="1" placeholder="Enter maximum participants">
+                </div>
+                <div class="form-group">
+                    <label>💰 Registration Fee (₹)</label>
+                    <input type="number" id="eventFee" value="0" min="0" placeholder="Enter fee amount">
+                </div>
+                <div class="form-group">
+                    <label>📝 Event Description</label>
+                    <textarea id="eventDesc" rows="4" required placeholder="Describe the event details"></textarea>
+                </div>
+                <button type="submit" class="btn">🚀 Create Event</button>
+            </form>
+        </div>
+
+        <!-- Tasks -->
+        <div id="schedule" class="section">
+            <h2>📅 Task Management System</h2>
+            <div id="tasksList"></div>
+            <div class="data-section">
+                <h3>➕ Add New Task</h3>
+                <form onsubmit="handleAddTask(event)">
+                    <div class="form-group">
+                        <label>📋 Task Title</label>
+                        <input type="text" id="taskTitle" required placeholder="Enter task description">
+                    </div>
+                    <div class="form-group">
+                        <label>📅 Due Date</label>
+                        <input type="date" id="taskDue" required>
+                    </div>
+                    <button type="submit" class="btn">➕ Add Task</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="admin" class="section">
+            <h2>👑 Administrative Control Panel</h2>
+            <div class="admin-warning">
+                <strong>🔒 RESTRICTED ACCESS - ADMIN ONLY</strong><br>
+                Complete system control and data management capabilities
+            </div>
+            
+            <div class="stats" id="adminStats"></div>
+            
+            <div class="data-section">
+                <h3>👥 User Management System</h3>
+                <div id="userManagement" class="scrollable-content"></div>
+            </div>
+            
+            <div class="data-section">
+                <h3>🎉 Event Management System</h3>
+                <div id="eventManagement" class="scrollable-content"></div>
+            </div>
+            
+            <div class="data-section">
+                <h3>📋 Registration Management</h3>
+                <div id="registrationManagement" class="scrollable-content"></div>
+            </div>
+            
+            <div class="data-section">
+                <h3>📅 Task Management</h3>
+                <div id="taskManagement" class="scrollable-content"></div>
+            </div>
+            
+            <div class="export-section">
+                <h3>💾 Data Export & Import</h3>
+                <button class="btn btn-success" onclick="exportData()">📤 Export All System Data</button>
+                <button class="btn" onclick="loadSampleData()">📥 Load Sample Dataset</button>
+            </div>
+            
+            <div class="danger-zone">
+                <h3>⚠️ Danger Zone</h3>
+                <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All System Data</button>
+                <p><small>⚠️ This action cannot be undone and will delete all users, events, and data.</small></p>
+            </div>
+            
+            <div class="data-section">
+                <h3>📊 Raw Database Preview</h3>
+                <div id="rawDataPreview" class="code-preview"></div>
+            </div>
+        </div>
+
+        <!-- Data Management -->
+        <div id="data" class="section">
+            <h2>💾 Data Management Center</h2>
+            <p>All system data is stored locally in your browser's storage, simulating a complete backend database system.</p>
+            
+            <div class="data-section">
+                <h3>📊 Database Statistics</h3>
+                <div id="dataStats"></div>
+            </div>
+            
+            <div class="export-section">
+                <h3>🔧 Database Operations</h3>
+                <button class="btn btn-success" onclick="exportData()">📤 Export Database</button>
+                <button class="btn" onclick="loadSampleData()">📥 Load Sample Data</button>
+                <button class="btn btn-danger" onclick="clearAllData()">🗑️ Reset Database</button>
+            </div>
+            
+            <div class="data-section">
+                <h3>📋 Live Database Content</h3>
+                <div id="liveDataPreview" class="code-preview"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Complete Event Management Database System
+        class EventManagementDatabase {
+            constructor() {
+                this.initializeDatabase();
+                this.setupAutoSave();
+            }
+
+            initializeDatabase() {
+                // Initialize all database tables
+                if (!localStorage.getItem('ems_users')) {
+                    this.createDefaultAdmin();
+                }
+                if (!localStorage.getItem('ems_events')) {
+                    this.loadSampleEvents();
+                }
+                if (!localStorage.getItem('ems_registrations')) {
+                    localStorage.setItem('ems_registrations', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('ems_tasks')) {
+                    this.loadSampleTasks();
+                }
+                if (!localStorage.getItem('ems_currentUser')) {
+                    localStorage.setItem('ems_currentUser', JSON.stringify(null));
+                }
+                if (!localStorage.getItem('ems_system_logs')) {
+                    localStorage.setItem('ems_system_logs', JSON.stringify([]));
+                }
+            }
+
+            createDefaultAdmin() {
+                const adminUser = {
+                    id: 1,
+                    name: "System Administrator",
+                    email: "admin@college.edu",
+                    phone: "9999999999",
+                    department: "Administration",
+                    year: "Admin",
+                    password: "admin123",
+                    role: "admin",
+                    registrationDate: new Date().toISOString(),
+                    lastLogin: null,
+                    isActive: true
+                };
+                localStorage.setItem('ems_users', JSON.stringify([adminUser]));
+                this.logActivity('System initialized with default admin user');
+            }
+
+            loadSampleEvents() {
+                const sampleEvents = [
+                    {
+                        id: 1,
+                        name: "TechFest 2024 - Innovation Summit",
+                        type: "technical",
+                        date: "2024-03-15",
+                        time: "10:00",
+                        venue: "Main Auditorium",
+                        capacity: 500,
+                        fee: 800,
+                        registered: 287,
+                        description: "Annual technology festival featuring AI workshops, coding competitions, and tech talks by industry experts.",
+                        createdBy: "admin@college.edu",
+                        createdDate: new Date().toISOString(),
+                        status: "active"
+                    },
+                    {
+                        id: 2,
+                        name: "Cultural Extravaganza 2024",
+                        type: "cultural",
+                        date: "2024-03-22",
+                        time: "18:00",
+                        venue: "Open Air Theatre",
+                        capacity: 800,
+                        fee: 300,
+                        registered: 456,
+                        description: "Grand cultural event with dance, music, drama performances and celebrity guest appearances.",
+                        createdBy: "admin@college.edu",
+                        createdDate: new Date().toISOString(),
+                        status: "active"
+                    },
+                    {
+                        id: 3,
+                        name: "Inter-College Sports Championship",
+                        type: "sports",
+                        date: "2024-04-05",
+                        time: "08:00",
+                        venue: "Sports Complex",
+                        capacity: 1000,
+                        fee: 200,
+                        registered: 678,
+                        description: "Multi-sport championship including cricket, football, basketball, and athletics competitions.",
+                        createdBy: "admin@college.edu",
+                        createdDate: new Date().toISOString(),
+                        status: "active"
+                    },
+                    {
+                        id: 4,
+                        name: "Entrepreneurship Workshop",
+                        type: "workshop",
+                        date: "2024-03-28",
+                        time: "14:00",
+                        venue: "Conference Hall A",
+                        capacity: 150,
+                        fee: 500,
+                        registered: 89,
+                        description: "Learn startup fundamentals, business planning, and pitch presentation skills from successful entrepreneurs.",
+                        createdBy: "admin@college.edu",
+                        createdDate: new Date().toISOString(),
+                        status: "active"
+                    }
+                ];
+                localStorage.setItem('ems_events', JSON.stringify(sampleEvents));
+                this.logActivity('Sample events loaded into system');
+            }
+
+            loadSampleTasks() {
+                const sampleTasks = [
+                    { 
+                        id: 1, 
+                        title: "Finalize TechFest venue arrangements and equipment setup", 
+                        due: "2024-03-10", 
+                        completed: false,
+                        priority: "high",
+                        assignedTo: "admin",
+                        createdDate: new Date().toISOString()
+                    },
+                    { 
+                        id: 2, 
+                        title: "Send Cultural Extravaganza performer invitations", 
+                        due: "2024-03-12", 
+                        completed: false,
+                        priority: "medium",
+                        assignedTo: "admin",
+                        createdDate: new Date().toISOString()
+                    },
+                    { 
+                        id: 3, 
+                        title: "Order sports equipment for championship", 
+                        due: "2024-03-20", 
+                        completed: true,
+                        priority: "high",
+                        assignedTo: "admin",
+                        createdDate: new Date().toISOString()
+                    },
+                    { 
+                        id: 4, 
+                        title: "Prepare workshop materials and handouts", 
+                        due: "2024-03-25", 
+                        completed: false,
+                        priority: "medium",
+                        assignedTo: "admin",
+                        createdDate: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('ems_tasks', JSON.stringify(sampleTasks));
+                this.logActivity('Sample tasks loaded into system');
+            }
+
+            setupAutoSave() {
+                // Auto-save every 30 seconds
+                setInterval(() => {
+                    this.backupData();
+                }, 30000);
+            }
+
+            backupData() {
+                const backup = {
+                    timestamp: new Date().toISOString(),
+                    data: this.exportAllData()
+                };
+                localStorage.setItem('ems_backup', JSON.stringify(backup));
+            }
+
+            logActivity(activity) {
+                const logs = JSON.parse(localStorage.getItem('ems_system_logs') || '[]');
+                logs.push({
+                    id: Date.now(),
+                    activity: activity,
+                    timestamp: new Date().toISOString(),
+                    user: this.getCurrentUser()?.email || 'system'
+                });
+                // Keep only last 100 logs
+                if (logs.length > 100) {
+                    logs.splice(0, logs.length - 100);
+                }
+                localStorage.setItem('ems_system_logs', JSON.stringify(logs));
+            }
+
+            // User Management Functions
+            createUser(userData) {
+                const users = this.getUsers();
+                const existingUser = users.find(u => u.email === userData.email);
+                if (existingUser) {
+                    return { success: false, message: "Email already registered in system" };
+                }
+                
+                userData.id = Date.now();
+                userData.role = "student";
+                userData.registrationDate = new Date().toISOString();
+                userData.lastLogin = null;
+                userData.isActive = true;
+                users.push(userData);
+                localStorage.setItem('ems_users', JSON.stringify(users));
+                this.logActivity(`New user registered: ${userData.email}`);
+                return { success: true, message: "Registration successful", user: userData };
+            }
+
+            authenticateUser(email, password) {
+                const users = this.getUsers();
+                const user = users.find(u => u.email === email && u.password === password && u.isActive);
+                if (user) {
+                    user.lastLogin = new Date().toISOString();
+                    localStorage.setItem('ems_users', JSON.stringify(users));
+                    localStorage.setItem('ems_currentUser', JSON.stringify(user));
+                    this.logActivity(`User logged in: ${email}`);
+                    return { success: true, user: user };
+                }
+                this.logActivity(`Failed login attempt: ${email}`);
+                return { success: false, message: "Invalid credentials or inactive account" };
+            }
+
+            getCurrentUser() {
+                return JSON.parse(localStorage.getItem('ems_currentUser'));
+            }
+
+            logout() {
+                const currentUser = this.getCurrentUser();
+                if (currentUser) {
+                    this.logActivity(`User logged out: ${currentUser.email}`);
+                }
+                localStorage.setItem('ems_currentUser', JSON.stringify(null));
+            }
+
+            getUsers() {
+                return JSON.parse(localStorage.getItem('ems_users') || '[]');
+            }
+
+            isAdmin() {
+                const currentUser = this.getCurrentUser();
+                return currentUser && currentUser.role === 'admin';
+            }
+
+            deleteUser(userId) {
+                if (!this.isAdmin()) {
+                    return { success: false, message: "Admin access required" };
+                }
+                const users = this.getUsers();
+                const userToDelete = users.find(u => u.id === userId);
+                if (userToDelete && userToDelete.role === 'admin') {
+                    return { success: false, message: "Cannot delete admin user" };
+                }
+                const filteredUsers = users.filter(u => u.id !== userId);
+                localStorage.setItem('ems_users', JSON.stringify(filteredUsers));
+                
+                // Remove user's registrations
+                const registrations = this.getRegistrations();
+                const filteredRegs = registrations.filter(r => r.userId !== userId);
+                localStorage.setItem('ems_registrations', JSON.stringify(filteredRegs));
+                
+                this.logActivity(`User deleted: ${userToDelete?.email}`);
+                return { success: true, message: "User deleted successfully" };
+            }
+
+            updateUserRole(userId, newRole) {
+                if (!this.isAdmin()) {
+                    return { success: false, message: "Admin access required" };
+                }
+                const users = this.getUsers();
+                const user = users.find(u => u.id === userId);
+                if (user) {
+                    const oldRole = user.role;
+                    user.role = newRole;
+                    localStorage.setItem('ems_users', JSON.stringify(users));
+                    this.logActivity(`User role updated: ${user.email} from ${oldRole} to ${newRole}`);
+                    return { success: true, message: "User role updated successfully" };
+                }
+                return { success: false, message: "User not found" };
+            }
+
+            toggleUserStatus(userId) {
+                if (!this.isAdmin()) {
+                    return { success: false, message: "Admin access required" };
+                }
+                const users = this.getUsers();
+                const user = users.find(u => u.id === userId);
+                if (user) {
+                    user.isActive = !user.isActive;
+                    localStorage.setItem('ems_users', JSON.stringify(users));
+                    this.logActivity(`User status changed: ${user.email} - ${user.isActive ? 'activated' : 'deactivated'}`);
+                    return { success: true, message: `User ${user.isActive ? 'activated' : 'deactivated'} successfully` };
+                }
+                return { success: false, message: "User not found" };
+            }
+
+            // Event Management Functions
+            createEvent(eventData) {
+                const events = this.getEvents();
+                eventData.id = Date.now();
+                eventData.registered = 0;
+                eventData.createdDate = new Date().toISOString();
+                eventData.createdBy = this.getCurrentUser()?.email || 'anonymous';
+                eventData.status = 'active';
+                events.push(eventData);
+                localStorage.setItem('ems_events', JSON.stringify(events));
+                this.logActivity(`Event created: ${eventData.name}`);
+                return { success: true, event: eventData };
+            }
+
+            getEvents() {
+                return JSON.parse(localStorage.getItem('ems_events') || '[]');
+            }
+
+            deleteEvent(eventId) {
+                if (!this.isAdmin()) {
+                    return { success: false, message: "Admin access required" };
+                }
+                const events = this.getEvents();
+                const eventToDelete = events.find(e => e.id === eventId);
+                const filteredEvents = events.filter(e => e.id !== eventId);
+                localStorage.setItem('ems_events', JSON.stringify(filteredEvents));
+                
+                // Remove related registrations
+                const registrations = this.getRegistrations();
+                const filteredRegistrations = registrations.filter(r => r.eventId !== eventId);
+                localStorage.setItem('ems_registrations', JSON.stringify(filteredRegistrations));
+                
+                this.logActivity(`Event deleted: ${eventToDelete?.name}`);
+                return { success: true, message: "Event and all registrations deleted successfully" };
+            }
+
+            updateEvent(eventId, updates) {
+                if (!this.isAdmin()) {
+                    return { success: false, message: "Admin access required" };
+                }
+                const events = this.getEvents();
+                const eventIndex = events.findIndex(e => e.id === eventId);
+                if (eventIndex !== -1) {
+                    events[eventIndex] = { ...events[eventIndex], ...updates };
+                    localStorage.setItem('ems_events', JSON.stringify(events));
+                    this.logActivity(`Event updated: ${events[eventIndex].name}`);
+                    return { success: true, message: "Event updated successfully" };
+                }
+                return { success: false, message: "Event not found" };
+            }
+
+            registerForEvent(eventId) {
+                const currentUser = this.getCurrentUser();
+                if (!currentUser) {
+                    return { success: false, message: "Please login first" };
+                }
+
+                const events = this.getEvents();
+                const event = events.find(e => e.id === eventId);
+                if (!event) {
+                    return { success: false, message: "Event not found" };
+                }
+
+                if (event.registered >= event.capacity) {
+                    return { success: false, message: "Event is full" };
+                }
+
+                const registrations = this.getRegistrations();
+                const existingReg = registrations.find(r => r.eventId === eventId && r.userId === currentUser.id);
+                
+                if (existingReg) {
+                    return { success: false, message: "Already registered for this event" };
+                }
+
+                const registration = {
+                    id: Date.now(),
+                    eventId: eventId,
+                    userId: currentUser.id,
+                    userEmail: currentUser.email,
+                    userName: currentUser.name,
+                    registrationDate: new Date().toISOString(),
+                    status: 'confirmed'
+                };
+
+                registrations.push(registration);
+                localStorage.setItem('ems_registrations', JSON.stringify(registrations));
+
+                // Update event registered count
+                event.registered++;
+                localStorage.setItem('ems_events', JSON.stringify(events));
+
+                this.logActivity(`User registered for event: ${currentUser.email} -> ${event.name}`);
+                return { success: true, message: "Registration successful" };
+            }
+
+            getRegistrations() {
+                return JSON.parse(localStorage.getItem('ems_registrations') || '[]');
+            }
+
+            cancelRegistration(registrationId) {
+                if (!this.isAdmin()) {
+                    return { success: false, message: "Admin access required" };
+                }
+                
+                const registrations = this.getRegistrations();
+                const registration = registrations.find(r => r.id === registrationId);
+                
+                if (!registration) {
+                    return { success: false, message: "Registration not found" };
+                }
+
+                const filteredRegs = registrations.filter(r => r.id !== registrationId);
+                localStorage.setItem('ems_registrations', JSON.stringify(filteredRegs));
+                
+                // Update event registered count
+                const events = this.getEvents();
+                const event = events.find(e => e.id === registration.eventId);
+                if (event && event.registered > 0) {
+                    event.registered--;
+                    localStorage.setItem('ems_events', JSON.stringify(events));
+                }
+                
+                this.logActivity(`Registration cancelled: ${registration.userEmail} -> Event ID ${registration.eventId}`);
+                return { success: true, message: "Registration cancelled successfully" };
+            }
+
+            // Task Management Functions
+            createTask(taskData) {
+                const tasks = this.getTasks();
+                taskData.id = Date.now();
+                taskData.completed = false;
+                taskData.createdDate = new Date().toISOString();
+                taskData.assignedTo = this.getCurrentUser()?.email || 'system';
+                taskData.priority = taskData.priority || 'medium';
+                tasks.push(taskData);
+                localStorage.setItem('ems_tasks', JSON.stringify(tasks));
+                this.logActivity(`Task created: ${taskData.title}`);
+                return { success: true, task: taskData };
+            }
+
+            getTasks() {
+                return JSON.parse(localStorage.getItem('ems_tasks') || '[]');
+            }
+
+            updateTask(taskId, updates) {
+                const tasks = this.getTasks();
+                const taskIndex = tasks.findIndex(t => t.id === taskId);
+                if (taskIndex !== -1) {
+                    const oldTask = { ...tasks[taskIndex] };
+                    tasks[taskIndex] = { ...tasks[taskIndex], ...updates };
+                    localStorage.setItem('ems_tasks', JSON.stringify(tasks));
+                    this.logActivity(`Task updated: ${tasks[taskIndex].title} - Status: ${tasks[taskIndex].completed ? 'completed' : 'pending'}`);
+                    return { success: true };
+                }
+                return { success: false };
+            }
+
+            deleteTask(taskId) {
+                const tasks = this.getTasks();
+                const taskToDelete = tasks.find(t => t.id === taskId);
+                const filteredTasks = tasks.filter(t => t.id !== taskId);
+                localStorage.setItem('ems_tasks', JSON.stringify(filteredTasks));
+                this.logActivity(`Task deleted: ${taskToDelete?.title}`);
+                return { success: true };
+            }
+
+            // Statistics and Analytics
+            getStatistics() {
+                const events = this.getEvents();
+                const users = this.getUsers();
+                const registrations = this.getRegistrations();
+                const tasks = this.getTasks();
+
+                const now = new Date();
+                const upcomingEvents = events.filter(e => new Date(e.date) > now);
+                const completedEvents = events.filter(e => new Date(e.date) <= now);
+                const completedTasks = tasks.filter(t => t.completed);
+                const activeUsers = users.filter(u => u.isActive);
+                const adminUsers = users.filter(u => u.role === 'admin');
+
+                return {
+                    totalEvents: events.length,
+                    upcomingEvents: upcomingEvents.length,
+                    completedEvents: completedEvents.length,
+                    totalUsers: users.length,
+                    activeUsers: activeUsers.length,
+                    adminUsers: adminUsers.length,
+                    totalRegistrations: registrations.length,
+                    totalTasks: tasks.length,
+                    completedTasks: completedTasks.length,
+                    pendingTasks: tasks.length - completedTasks.length,
+                    totalRevenue: registrations.reduce((sum, reg) => {
+                        const event = events.find(e => e.id === reg.eventId);
+                        return sum + (event ? event.fee : 0);
+                    }, 0)
+                };
+            }
+
+            getAdvancedAnalytics() {
+                const events = this.getEvents();
+                const registrations = this.getRegistrations();
+                
+                // Event type distribution
+                const eventTypes = {};
+                events.forEach(event => {
+                    eventTypes[event.type] = (eventTypes[event.type] || 0) + 1;
+                });
+
+                // Registration trends
+                const registrationsByMonth = {};
+                registrations.forEach(reg => {
+                    const month = new Date(reg.registrationDate).toISOString().substring(0, 7);
+                    registrationsByMonth[month] = (registrationsByMonth[month] || 0) + 1;
+                });
+
+                // Popular events
+                const eventPopularity = events.map(event => ({
+                    name: event.name,
+                    registered: event.registered,
+                    capacity: event.capacity,
+                    fillRate: ((event.registered / event.capacity) * 100).toFixed(1)
+                })).sort((a, b) => b.registered - a.registered);
+
+                return {
+                    eventTypes,
+                    registrationsByMonth,
+                    eventPopularity: eventPopularity.slice(0, 5)
+                };
+            }
+
+            // Data Management Functions
+            exportAllData() {
+                return {
+                    users: this.getUsers(),
+                    events: this.getEvents(),
+                    registrations: this.getRegistrations(),
+                    tasks: this.getTasks(),
+                    systemLogs: JSON.parse(localStorage.getItem('ems_system_logs') || '[]'),
+                    statistics: this.getStatistics(),
+                    analytics: this.getAdvancedAnalytics(),
+                    exportDate: new Date().toISOString(),
+                    version: "2.0"
+                };
+            }
+
+            clearAllData() {
+                const keysToRemove = [
+                    'ems_users', 'ems_events', 'ems_registrations', 
+                    'ems_tasks', 'ems_currentUser', 'ems_system_logs', 'ems_backup'
+                ];
+                keysToRemove.forEach(key => localStorage.removeItem(key));
+                this.initializeDatabase();
+                this.logActivity('All system data cleared and reset');
+            }
+
+            importData(data) {
+                try {
+                    if (data.users) localStorage.setItem('ems_users', JSON.stringify(data.users));
+                    if (data.events) localStorage.setItem('ems_events', JSON.stringify(data.events));
+                    if (data.registrations) localStorage.setItem('ems_registrations', JSON.stringify(data.registrations));
+                    if (data.tasks) localStorage.setItem('ems_tasks', JSON.stringify(data.tasks));
+                    this.logActivity('Data imported successfully');
+                    return { success: true, message: "Data imported successfully" };
+                } catch (error) {
+                    return { success: false, message: "Failed to import data: " + error.message };
+                }
+            }
+
+            getSystemLogs() {
+                return JSON.parse(localStorage.getItem('ems_system_logs') || '[]');
+            }
+        }
+
+        // Initialize Database System
+        const db = new EventManagementDatabase();
+
+        // UI Management Functions
+        function showSection(sectionId) {
+            // Hide all sections and remove active class from tabs
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            // Show selected section and activate tab
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            // Load section-specific data
+            switch(sectionId) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'events':
+                    loadEvents();
+                    break;
+                case 'schedule':
+                    loadTasks();
+                    break;
+                case 'data':
+                    loadDataManagement();
+                    break;
+                case 'admin':
+                    if (db.isAdmin()) {
+                        loadAdminPanel();
+                    } else {
+                        alert('🔒 Access Denied: Administrator privileges required');
+                        showSection('dashboard');
+                        return;
+                    }
+                    break;
+            }
+
+            updateUserInterface();
+        }
+
+        function updateUserInterface() {
+            const currentUser = db.getCurrentUser();
+            const userInfoDiv = document.getElementById('userInfo');
+            const adminTab = document.getElementById('adminTab');
+            
+            if (currentUser) {
+                userInfoDiv.style.display = 'block';
+                const roleDisplay = currentUser.role === 'admin' ? '👑 ADMINISTRATOR' : '👤 STUDENT';
+                const roleClass = currentUser.role === 'admin' ? 'role-admin' : 'role-student';
+                
+                userInfoDiv.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${roleDisplay}:</strong> ${currentUser.name} 
+                            <span class="role-badge ${roleClass}">${currentUser.role.toUpperCase()}</span>
+                            <br><small>📧 ${currentUser.email} | 🏫 ${currentUser.department}</small>
+                        </div>
+                        <button class="btn btn-danger" onclick="logout()">🚪 Logout</button>
+                    </div>
+                `;
+                
+                // Show admin tab only for administrators
+                if (currentUser.role === 'admin') {
+                    adminTab.style.display = 'block';
+                    adminTab.classList.add('admin-tab');
+                } else {
+                    adminTab.style.display = 'none';
+                    adminTab.classList.remove('admin-tab');
+                }
+            } else {
+                userInfoDiv.style.display = 'none';
+                adminTab.style.display = 'none';
+            }
+        }
+
+        function logout() {
+            db.logout();
+            updateUserInterface();
+            showMessage('loginMessage', '👋 Successfully logged out', 'success');
+            showSection('login');
+        }
+
+        function showMessage(elementId, message, type = 'success') {
+            const element = document.getElementById(elementId);
+            const messageClass = type === 'success' ? 'success-msg' : 'error-msg';
+            element.innerHTML = `<div class="${messageClass}">${message}</div>`;
+            setTimeout(() => element.innerHTML = '', 5000);
+        }
+
+        // Event Handlers
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const result = db.authenticateUser(email, password);
+            
+            if (result.success) {
+                const welcomeMsg = result.user.role === 'admin' ? 
+                    `🎉 Welcome back, Administrator ${result.user.name}!` : 
+                    `🎉 Welcome back, ${result.user.name}!`;
+                showMessage('loginMessage', welcomeMsg, 'success');
+                updateUserInterface();
+                setTimeout(() => showSection('dashboard'), 1500);
+            } else {
+                showMessage('loginMessage', `❌ ${result.message}`, 'error');
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const userData = {
+                name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value,
+                phone: document.getElementById('regPhone').value,
+                department: document.getElementById('regDept').value,
+                year: document.getElementById('regYear').value,
+                password: document.getElementById('regPassword').value
+            };
+            
+            const result = db.createUser(userData);
+            
+            if (result.success) {
+                showMessage('registerMessage', `✅ ${result.message}`, 'success');
+                event.target.reset();
+                setTimeout(() => showSection('login'), 2000);
+            } else {
+                showMessage('registerMessage', `❌ ${result.message}`, 'error');
+            }
+        }
+
+        function handleCreateEvent(event) {
+            event.preventDefault();
+            const eventData = {
+                name: document.getElementById('eventName').value,
+                type: document.getElementById('eventType').value,
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                venue: document.getElementById('eventVenue').value,
+                capacity: parseInt(document.getElementById('eventCapacity').value),
+                fee: parseInt(document.getElementById('eventFee').value) || 0,
+                description: document.getElementById('eventDesc').value
+            };
+            
+            const result = db.createEvent(eventData);
+            
+            if (result.success) {
+                showMessage('createMessage', '🎉 Event created successfully!', 'success');
+                event.target.reset();
+                setTimeout(() => showSection('events'), 2000);
+            } else {
+                showMessage('createMessage', '❌ Failed to create event', 'error');
+            }
+        }
+
+        function handleAddTask(event) {
+            event.preventDefault();
+            const taskData = {
+                title: document.getElementById('taskTitle').value,
+                due: document.getElementById('taskDue').value
+            };
+            
+            const result = db.createTask(taskData);
+            
+            if (result.success) {
+                event.target.reset();
+                loadTasks();
+                showMessage('taskMessage', '✅ Task added successfully!', 'success');
+            }
+        }
+
+        function registerForEvent(eventId) {
+            const result = db.registerForEvent(eventId);
+            
+            if (result.success) {
+                showMessage('eventsMessage', `✅ ${result.message}`, 'success');
+                loadEvents();
+            } else {
+                showMessage('eventsMessage', `❌ ${result.message}`, 'error');
+            }
+        }
+
+        function toggleTask(taskId) {
+            const tasks = db.getTasks();
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                db.updateTask(taskId, { completed: !task.completed });
+                loadTasks();
+            }
+        }
+
+        function deleteTask(taskId) {
+            if (confirm('🗑️ Delete this task permanently?')) {
+                db.deleteTask(taskId);
+                loadTasks();
+            }
+        }
+
+        // Data Loading Functions
+        function loadDashboard() {
+            const stats = db.getStatistics();
+            const events = db.getEvents().slice(0, 4);
+            const analytics = db.getAdvancedAnalytics();
+            
+            // Load statistics
+            document.getElementById('statsContainer').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${stats.totalEvents}</div>
+                    <div class="stat-label">Total Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.upcomingEvents}</div>
+                    <div class="stat-label">Upcoming Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.activeUsers}</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">₹${stats.totalRevenue.toLocaleString()}</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+            `;
+
+            // Load recent events
+            document.getElementById('recentEvents').innerHTML = `
+                <div class="data-section">
+                    <h3>🔥 Featured Events</h3>
+                    ${events.map(event => `
+                        <div class="event-card">
+                            <h3>${event.name}</h3>
+                            <div class="event-meta">
+                                📅 ${new Date(event.date).toLocaleDateString()} | ⏰ ${event.time} | 📍 ${event.venue}
+                            </div>
+                            <div class="fee-info">
+                                💰 Fee: ₹${event.fee} | 👥 ${event.registered}/${event.capacity} registered 
+                                (${((event.registered/event.capacity)*100).toFixed(1)}% full)
+                            </div>
+                            <p>${event.description}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            // Load system notifications
+            const currentUser = db.getCurrentUser();
+            let notifications = '';
+            
+            if (currentUser) {
+                if (currentUser.role === 'admin') {
+                    const pendingTasks = stats.pendingTasks;
+                    notifications = `
+                        <div class="data-section">
+                            <h3>🔔 Admin Notifications</h3>
+                            <div class="notification">
+                                📋 You have ${pendingTasks} pending tasks to complete
+                            </div>
+                            <div class="notification">
+                                👥 ${stats.totalRegistrations} total registrations across all events
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    notifications = `
+                        <div class="data-section">
+                            <h3>🔔 Your Notifications</h3>
+                            <div class="notification">
+                                🎉 Welcome to the Event Management System! Browse upcoming events and register now.
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            document.getElementById('systemNotifications').innerHTML = notifications;
+        }
+
+        function loadEvents() {
+            const events = db.getEvents();
+            const currentUser = db.getCurrentUser();
+            const registrations = db.getRegistrations();
+            
+            document.getElementById('eventsList').innerHTML = events.map(event => {
+                const isRegistered = currentUser && registrations.some(r => r.eventId === event.id && r.userId === currentUser.id);
+                const isFull = event.registered >= event.capacity;
+                const fillPercentage = ((event.registered / event.capacity) * 100).toFixed(1);
+                
+                return `
+                    <div class="event-card">
+                        <h3>${event.name}</h3>
+                        <div class="event-meta">
+                            📂 ${event.type.charAt(0).toUpperCase() + event.type.slice(1)} Event<br>
+                            📅 ${new Date(event.date).toLocaleDateString()} | ⏰ ${event.time} | 📍 ${event.venue}<br>
+                            👥 ${event.registered}/${event.capacity} registered (${fillPercentage}% full)
+                        </div>
+                        <div class="fee-info">
+                            💰 Registration Fee: ₹${event.fee}
+                            ${event.fee === 0 ? ' (FREE EVENT!)' : ''}
+                        </div>
+                        <p>${event.description}</p>
+                        <div style="margin-top: 15px;">
+                            ${currentUser ? 
+                                (isRegistered ? 
+                                    '<button class="btn btn-success" disabled>✅ Successfully Registered</button>' :
+                                    (isFull ? 
+                                        '<button class="btn" disabled>❌ Event Full</button>' :
+                                        `<button class="btn" onclick="registerForEvent(${event.id})">🎯 Register Now</button>`
+                                    )
+                                ) : 
+                                '<button class="btn" onclick="showSection(\'login\')">🔐 Login to Register</button>'
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadTasks() {
+            const tasks = db.getTasks();
+            const currentUser = db.getCurrentUser();
+            
+            const completedTasks = tasks.filter(t => t.completed);
+            const pendingTasks = tasks.filter(t => !t.completed);
+            
+            document.getElementById('tasksList').innerHTML = `
+                <div class="data-section">
+                    <h3>📋 Task Overview</h3>
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-number">${tasks.length}</div>
+                            <div class="stat-label">Total Tasks</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${pendingTasks.length}</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${completedTasks.length}</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="data-section">
+                    <h3>⏳ Pending Tasks</h3>
+                    ${pendingTasks.map(task => `
+                        <div class="task-item">
+                            <div>
+                                <input type="checkbox" onchange="toggleTask(${task.id})">
+                                <strong>${task.title}</strong><br>
+                                <small>📅 Due: ${new Date(task.due).toLocaleDateString()} | 
+                                Priority: ${task.priority || 'medium'}</small>
+                            </div>
+                            <button class="btn btn-danger" onclick="deleteTask(${task.id})">🗑️ Delete</button>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="data-section">
+                    <h3>✅ Completed Tasks</h3>
+                    ${completedTasks.map(task => `
+                        <div class="task-item completed">
+                            <div>
+                                <input type="checkbox" checked onchange="toggleTask(${task.id})">
+                                <strong>${task.title}</strong><br>
+                                <small>📅 Due: ${new Date(task.due).toLocaleDateString()} | 
+                                Completed ✅</small>
+                            </div>
+                            <button class="btn btn-danger" onclick="deleteTask(${task.id})">🗑️ Delete</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function loadAdminPanel() {
+            const stats = db.getStatistics();
+            const users = db.getUsers();
+            const events = db.getEvents();
+            const registrations = db.getRegistrations();
+            const tasks = db.getTasks();
+            const allData = db.exportAllData();
+            const analytics = db.getAdvancedAnalytics();
+            
+            // Admin Statistics
+            document.getElementById('adminStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${stats.totalUsers}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.totalEvents}</div>
+                    <div class="stat-label">Total Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.totalRegistrations}</div>
+                    <div class="stat-label">Registrations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">₹${stats.totalRevenue.toLocaleString()}</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+            `;
+
+            // User Management
+            document.getElementById('userManagement').innerHTML = users.map(user => `
+                <div class="user-card">
+                    <h4>
+                        ${user.name} 
+                        <span class="role-badge ${user.role === 'admin' ? 'role-admin' : 'role-student'}">
+                            ${user.role === 'admin' ? '👑 ADMIN' : '👤 STUDENT'}
+                        </span>
+                        ${!user.isActive ? '<span style="color: red;">(INACTIVE)</span>' : ''}
+                    </h4>
+                    <div class="user-meta">
+                        📧 ${user.email} | 📱 ${user.phone}<br>
+                        🏫 ${user.department} | 📚 Year ${user.year}<br>
+                        📅 Registered: ${new Date(user.registrationDate).toLocaleDateString()}<br>
+                        🕐 Last Login: ${user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
+                    </div>
+                    ${user.role !== 'admin' ? `
+                        <button class="btn btn-success" onclick="makeAdmin(${user.id})">👑 Make Admin</button>
+                        <button class="btn ${user.isActive ? 'btn-danger' : 'btn-success'}" onclick="toggleUserStatus(${user.id})">
+                            ${user.isActive ? '🚫 Deactivate' : '✅ Activate'}
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteUser(${user.id})">🗑️ Delete</button>
+                    ` : '<span style="color: #667eea; font-weight: bold;">🔒 Protected System Administrator</span>'}
+                </div>
+            `).join('');
+
+            // Event Management
+            document.getElementById('eventManagement').innerHTML = events.map(event => `
+                <div class="event-card">
+                    <h4>${event.name}</h4>
+                    <div class="event-meta">
+                        📂 ${event.type.charAt(0).toUpperCase() + event.type.slice(1)} Event<br>
+                        📅 ${new Date(event.date).toLocaleDateString()} ${event.time} | 📍 ${event.venue}<br>
+                        💰 Fee: ₹${event.fee} | 👥 ${event.registered}/${event.capacity} registered<br>
+                        👨‍💼 Created by: ${event.createdBy} | 📅 ${new Date(event.createdDate).toLocaleDateString()}
+                    </div>
+                    <p>${event.description}</p>
+                    <button class="btn btn-danger" onclick="deleteEvent(${event.id})">🗑️ Delete Event</button>
+                </div>
+            `).join('');
+
+            // Registration Management
+            document.getElementById('registrationManagement').innerHTML = registrations.map(reg => {
+                const event = events.find(e => e.id === reg.eventId);
+                const user = users.find(u => u.id === reg.userId);
+                return `
+                    <div class="event-card">
+                        <h4>Registration #${reg.id}</h4>
+                        <div class="event-meta">
+                            👤 ${user ? user.name : 'Unknown User'} (${reg.userEmail})<br>
+                            🎉 Event: ${event ? event.name : 'Unknown Event'}<br>
+                            📅 Registered: ${new Date(reg.registrationDate).toLocaleDateString()}<br>
+                            💰 Fee Paid: ₹${event ? event.fee : 0}
+                        </div>
+                        <button class="btn btn-danger" onclick="cancelRegistration(${reg.id})">❌ Cancel Registration</button>
+                    </div>
+                `;
+            }).join('');
+
+            // Task Management
+            document.getElementById('taskManagement').innerHTML = tasks.map(task => `
+                <div class="task-item ${task.completed ? 'completed' : ''}">
+                    <div>
+                        <strong>${task.title}</strong><br>
+                        <small>
+                            📅 Due: ${new Date(task.due).toLocaleDateString()} | 
+                            🎯 Priority: ${task.priority || 'medium'} | 
+                            👨‍💼 Assigned: ${task.assignedTo}<br>
+                            Status: ${task.completed ? '✅ Completed' : '⏳ Pending'}
+                        </small>
+                    </div>
+                    <div>
+                        <button class="btn ${task.completed ? 'btn-success' : ''}" onclick="toggleTaskAdmin(${task.id})">
+                            ${task.completed ? '↩️ Mark Pending' : '✅ Mark Complete'}
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteTaskAdmin(${task.id})">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Raw Data Preview
+            document.getElementById('rawDataPreview').innerHTML = JSON.stringify(allData, null, 2);
+        }
+
+        function loadDataManagement() {
+            const stats = db.getStatistics();
+            const allData = db.exportAllData();
+            const analytics = db.getAdvancedAnalytics();
+            
+            // Database Statistics
+            document.getElementById('dataStats').innerHTML = `
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.totalUsers}</div>
+                        <div class="stat-label">Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.totalEvents}</div>
+                        <div class="stat-label">Events</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.totalRegistrations}</div>
+                        <div class="stat-label">Registrations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.totalTasks}</div>
+                        <div class="stat-label">Tasks</div>
+                    </div>
+                </div>
+                
+                <div class="data-section">
+                    <h4>📊 Advanced Analytics</h4>
+                    <p><strong>Event Distribution:</strong></p>
+                    ${Object.entries(analytics.eventTypes).map(([type, count]) => 
+                        `<span class="role-badge role-student">${type}: ${count}</span>`
+                    ).join(' ')}
+                    
+                    <p style="margin-top: 15px;"><strong>🏆 Most Popular Events:</strong></p>
+                    ${analytics.eventPopularity.slice(0, 3).map(event => 
+                        `<div style="margin: 5px 0;">• ${event.name} - ${event.registered} registrations (${event.fillRate}% full)</div>`
+                    ).join('')}
+                </div>
+            `;
+
+            // Live Data Preview
+            document.getElementById('liveDataPreview').innerHTML = JSON.stringify(allData, null, 2);
+        }
+
+        // Admin Functions
+        function makeAdmin(userId) {
+            if (confirm('👑 Promote this user to Administrator role?')) {
+                const result = db.updateUserRole(userId, 'admin');
+                if (result.success) {
+                    alert(`✅ ${result.message}`);
+                    loadAdminPanel();
+                } else {
+                    alert(`❌ ${result.message}`);
+                }
+            }
+        }
+
+        function deleteUser(userId) {
+            if (confirm('🗑️ Permanently delete this user? This action cannot be undone.')) {
+                const result = db.deleteUser(userId);
+                if (result.success) {
+                    alert(`✅ ${result.message}`);
+                    loadAdminPanel();
+                } else {
+                    alert(`❌ ${result.message}`);
+                }
+            }
+        }
+
+        function toggleUserStatus(userId) {
+            const result = db.toggleUserStatus(userId);
+            if (result.success) {
+                alert(`✅ ${result.message}`);
+                loadAdminPanel();
+            } else {
+                alert(`❌ ${result.message}`);
+            }
+        }
+
+        function deleteEvent(eventId) {
+            if (confirm('🗑️ Delete this event? All related registrations will also be removed.')) {
+                const result = db.deleteEvent(eventId);
+                if (result.success) {
+                    alert(`✅ ${result.message}`);
+                    loadAdminPanel();
+                } else {
+                    alert(`❌ ${result.message}`);
+                }
+            }
+        }
+
+        function cancelRegistration(regId) {
+            if (confirm('❌ Cancel this registration?')) {
+                const result = db.cancelRegistration(regId);
+                if (result.success) {
+                    alert(`✅ ${result.message}`);
+                    loadAdminPanel();
+                } else {
+                    alert(`❌ ${result.message}`);
+                }
+            }
+        }
+
+        function toggleTaskAdmin(taskId) {
+            const tasks = db.getTasks();
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                db.updateTask(taskId, { completed: !task.completed });
+                loadAdminPanel();
+            }
+        }
+
+        function deleteTaskAdmin(taskId) {
+            if (confirm('🗑️ Delete this task permanently?')) {
+                db.deleteTask(taskId);
+                loadAdminPanel();
+            }
+        }
+
+        // Data Management Functions
+        function exportData() {
+            const data = db.exportAllData();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ems_complete_data_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('📤 Data exported successfully!');
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ This will permanently delete ALL system data. Are you absolutely sure?')) {
+                if (confirm('🚨 FINAL WARNING: This action cannot be undone. Continue?')) {
+                    db.clearAllData();
+                    alert('🗑️ All data cleared successfully! System will reload.');
+                    location.reload();
+                }
+            }
+        }
+
+        function loadSampleData() {
+            if (confirm('📥 Load sample data? This will reset current data.')) {
+                db.clearAllData();
+                alert('✅ Sample data loaded successfully! System will reload.');
+                location.reload();
+            }
+        }
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set minimum dates for form inputs
+            const today = new Date().toISOString().split('T')[0];
+            const eventDateInput = document.getElementById('eventDate');
+            const taskDueInput = document.getElementById('taskDue');
+            
+            if (eventDateInput) eventDateInput.min = today;
+            if (taskDueInput) taskDueInput.min = today;
+            
+            // Load initial dashboard
+            loadDashboard();
+            updateUserInterface();
+            
+            // Auto-refresh dashboard every 30 seconds
+            setInterval(() => {
+                if (document.getElementById('dashboard').classList.contains('active')) {
+                    loadDashboard();
+                }
+            }, 30000);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98a6e479730b4da5',t:'MTc1OTc3MTg4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
